@@ -38,7 +38,9 @@ public class SecurityConfig {
                         .requestMatchers("/", "/login", "/signup", "/api/health", "/demo/start",
                                 "/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico",
                                 // PWA関連（manifest / Service Worker / アイコン）は未認証で取得できるようにする
-                                "/manifest.json", "/sw.js", "/icon.png")
+                                "/manifest.json", "/sw.js", "/icon.png",
+                                // 検索エンジン向け（robots.txt / サイトマップ）
+                                "/robots.txt", "/sitemap.xml")
                         .permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form

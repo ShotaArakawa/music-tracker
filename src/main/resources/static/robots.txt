@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+# ログインが必要なページはクロール対象外
+Disallow: /songs
+Disallow: /calendar
+Disallow: /profile
+Disallow: /reminders
+Disallow: /statuses
+Disallow: /tags
+Disallow: /api/
+Disallow: /demo/
+
+Sitemap: https://music-tracker-105d.onrender.com/sitemap.xml
