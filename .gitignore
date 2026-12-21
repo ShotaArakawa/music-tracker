@@ -20,3 +20,4 @@ uploaded-audio/
 
 # 環境変数ファイル
 .env
+aiven-dump-*.sql
