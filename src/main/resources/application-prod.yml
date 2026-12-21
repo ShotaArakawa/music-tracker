@@ -2,12 +2,19 @@ spring:
   application:
     name: music-tracker
 
-  # 1. Aiven（クラウド）のデータベースに繋ぐ設定
+  # 1. TiDB Cloud Starter（MySQL 互換・クラウド）のデータベースに繋ぐ設定
+  #    TiDB Cloud Starter は TLS 必須。ポートは通常 4000、ユーザー名は「<プレフィックス>.root」の形。
+  #    DB_SSL_MODE: REQUIRED（暗号化のみ・既定）/ VERIFY_IDENTITY（証明書とホスト名も検証）
   datasource:
-    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?useSSL=true&requireSSL=true&serverTimezone=Asia/Tokyo
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT:4000}/${DB_NAME}?sslMode=${DB_SSL_MODE:REQUIRED}&enabledTLSProtocols=TLSv1.2,TLSv1.3&serverTimezone=Asia/Tokyo
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      # TiDB Cloud Starter はアイドル接続をサーバー側で切ることがあるため、プールの接続を早めに入れ替える
+      max-lifetime: 300000
+      keepalive-time: 60000
+      maximum-pool-size: 5
 
   # 2. 本番環境用のJPA設定（ログを綺麗にするためSQL非表示に）
   jpa:

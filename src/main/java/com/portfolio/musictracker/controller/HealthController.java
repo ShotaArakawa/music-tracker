@@ -7,7 +7,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * ヘルスチェック用エンドポイント。
  * <p>
- * Render / Aiven(MySQL) の無料枠はアイドルが続くとスリープするため、
+ * Render の無料枠はアイドルが続くとスリープし、TiDB Cloud Starter もアイドル時は
+ * 計算資源が縮小されて初回応答が遅くなるため、
  * UptimeRobot 等から定期的に叩いてアプリ本体と DB の寝落ちを防ぐ。
  * アプリだけでなく DB も起こすため、{@link JdbcTemplate} で
  * 超軽量な {@code SELECT 1} を実行して実際に DB へ触れる。

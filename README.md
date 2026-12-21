@@ -62,7 +62,7 @@
 | Web層          | Spring MVC / Thymeleaf                  |
 | 認証           | Spring Security（BCrypt + Remember-Me） |
 | DB操作         | Spring Data JPA / Hibernate             |
-| データベース   | MySQL 8.0                               |
+| データベース   | TiDB Cloud Starter（本番・MySQL 互換）/ MySQL 8.0（ローカル） |
 | フロントエンド | Bootstrap 5.3 / Vanilla JS              |
 | コード譜       | Jspreadsheet CE（表計算エディタ）/ Apache POI（Excel）/ Apache PDFBox（PDF） |
 | インフラ       | Docker / Docker Compose                 |
@@ -228,13 +228,28 @@ java -jar target/music-tracker-0.0.1-SNAPSHOT.jar
 
 | 変数名                                      | 必須 | 内容                                                         |
 | ------------------------------------------- | ---- | ------------------------------------------------------------ |
-| `DB_HOST` / `DB_PORT` / `DB_NAME`           | ○    | MySQL（Aiven）の接続先                                        |
-| `DB_USERNAME` / `DB_PASSWORD`               | ○    | MySQL の認証情報                                              |
+| `DB_HOST` / `DB_PORT` / `DB_NAME`           | ○    | TiDB Cloud Starter（MySQL 互換）の接続先。`DB_PORT` は省略時 4000 |
+| `DB_USERNAME` / `DB_PASSWORD`               | ○    | TiDB の認証情報（ユーザー名は `xxxxxxxx.root` の形）           |
+| `DB_SSL_MODE`                               |      | `REQUIRED`（既定）/ `VERIFY_IDENTITY`                          |
 | `REMEMBER_ME_KEY`                           | ○    | ログイン保持 Cookie の署名鍵（長いランダム文字列）。未設定だと起動しません |
 | `AUDIO_STORAGE`                             |      | `s3` で R2 に保存。未設定なら `local`（再デプロイで音源が消える） |
 | `R2_ENDPOINT`                               | s3時 | `https://<アカウントID>.r2.cloudflarestorage.com`              |
 | `R2_BUCKET`                                 | s3時 | バケット名                                                    |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | s3時 | R2 の API トークン（オブジェクトの読み書き権限）                |
+
+### Aiven → TiDB Cloud への移行手順
+
+1. [TiDB Cloud](https://tidbcloud.com/) で Starter インスタンスを作り、SQL エディタで `CREATE DATABASE music_tracker_db;` を実行する
+2. 「Connect」画面で Host / Port / User / Password を控える
+3. `scripts/migrate-aiven-to-tidb.sh` で Aiven のデータを TiDB へコピーする（下記）
+4. Render の環境変数 `DB_HOST` / `DB_PORT` / `DB_USERNAME` / `DB_PASSWORD` / `DB_NAME` を TiDB の値に替えて再デプロイ
+5. `/api/health` とログイン・曲一覧を確認してから Aiven のサービスを削除する
+
+```bash
+export SRC_HOST=... SRC_PORT=... SRC_USER=avnadmin SRC_PASS=... SRC_DB=defaultdb
+export DST_HOST=gateway01.xxx.prod.aws.tidbcloud.com DST_PORT=4000 DST_USER=xxxxxxxx.root DST_PASS=... DST_DB=music_tracker_db
+./scripts/migrate-aiven-to-tidb.sh
+```
 
 ---
 
